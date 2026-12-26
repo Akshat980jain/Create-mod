@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IAI",
+    "ACA",
+    "IAI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "A": "minecraft:andesite",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "your_create_addon:kinetic_hub",
+    "count": 1
+  }
+}

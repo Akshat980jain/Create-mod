@@ -1,0 +1,164 @@
+{
+  "source": {
+    "jar": "create-1_21_1-6_0_10_1.jar",
+    "mod_id": "create",
+    "version": "6.0.10",
+    "source_loader": "neoforge",
+    "source_minecraft": "1.21.1",
+    "target_loader": "fabric",
+    "target_loader_version": "0.20.1",
+    "target_minecraft": "26.2",
+    "recommended_runtime_dependency": {
+      "name": "Create Fly",
+      "github": "ZurrTum/Create-Fly",
+      "curseforge_project_id": "1346281",
+      "requires_fabric_api": false,
+      "bundled_libraries": [
+        "Vanillin (Flywheel port)",
+        "Ponder"
+      ]
+    }
+  },
+  "counts": {
+    "blocks": 701,
+    "items": 204,
+    "entities": 9,
+    "fluids": 4,
+    "enchantments": 2,
+    "creative_tabs": 2,
+    "textures": {
+      "total": 1293,
+      "categories": {
+        "block": 961,
+        "item": 122,
+        "particle": 100,
+        "trims": 40,
+        "gui": 37,
+        "fluid": 10,
+        "entity": 7,
+        "models": 6,
+        "special": 6,
+        "ponder": 2,
+        "map": 1,
+        "misc": 1
+      }
+    },
+    "models": {
+      "total": 2762,
+      "block": 1977,
+      "item": 776,
+      "entity": 9
+    },
+    "blockstates": 643,
+    "sound_events": 79,
+    "sound_ogg_files": 38,
+    "particles": 13,
+    "ponder_topics": 86,
+    "recipes": {
+      "total": 1884,
+      "by_type": {
+        "minecraft:crafting_shaped": 375,
+        "minecraft:stonecutting": 327,
+        "minecraft:crafting_shapeless": 274,
+        "create:milling": 246,
+        "create:crushing": 211,
+        "create:deploying": 167,
+        "create:splashing": 52,
+        "create:pressing": 43,
+        "minecraft:smelting": 37,
+        "create:cutting": 32,
+        "minecraft:blasting": 27,
+        "create:haunting": 22,
+        "create:filling": 19,
+        "create:mixing": 14,
+        "create:item_application": 8,
+        "create:compacting": 7,
+        "minecraft:smithing_transform": 6,
+        "create:emptying": 5,
+        "create:mechanical_crafting": 4,
+        "create:sequenced_assembly": 3,
+        "create:sandpaper_polishing": 1,
+        "create:item_copying": 1,
+        "create:toolbox_dyeing": 1,
+        "minecraft:smoking": 1,
+        "minecraft:campfire_cooking": 1
+      }
+    },
+    "loot_tables": 640,
+    "tags": {
+      "create": 79,
+      "common_c": 63,
+      "minecraft": 39,
+      "neoforge_data_maps": 3,
+      "quark": 1,
+      "curios": 1
+    },
+    "advancements": {
+      "total_files": 1150,
+      "named": 102
+    },
+    "worldgen_features": 6,
+    "gametest_structures": 67,
+    "damage_types": 9,
+    "data_maps": 1,
+    "curios_slots": 1,
+    "neoforge_biome_modifiers": 3
+  },
+  "key_entities": [
+    "create:carriage_contraption",
+    "create:contraption",
+    "create:crafting_blueprint",
+    "create:gantry_contraption",
+    "create:package",
+    "create:potato_projectile",
+    "create:seat",
+    "create:stationary_contraption",
+    "create:super_glue"
+  ],
+  "key_fluids": [
+    "create:chocolate",
+    "create:honey",
+    "create:potion",
+    "create:tea"
+  ],
+  "key_enchantments": [
+    "create:capacity",
+    "create:potato_recovery"
+  ],
+  "key_worldgen": [
+    "configured_feature/striated_ores_nether",
+    "configured_feature/striated_ores_overworld",
+    "configured_feature/zinc_ore",
+    "placed_feature/striated_ores_nether",
+    "placed_feature/striated_ores_overworld",
+    "placed_feature/zinc_ore"
+  ],
+  "non_portable_items": [
+    "Compiled NeoForge .class logic (block entities, kinetic networks, contraptions, mixins)",
+    "data/create/neoforge/* (biome modifiers and NeoForge data maps)",
+    "Flywheel rendering hooks (use Create Fly's bundled Vanillin port on Fabric)",
+    "Assets redistribution (verify Create LICENSE.md before bundling extracted assets)"
+  ],
+  "starter_addon_content": {
+    "blocks": [
+      "your_create_addon:kinetic_hub",
+      "your_create_addon:andesite_gear_frame",
+      "your_create_addon:golem_dynamo_casing"
+    ],
+    "items": [
+      "your_create_addon:kinetic_hub",
+      "your_create_addon:andesite_gear_frame",
+      "your_create_addon:golem_dynamo_casing",
+      "your_create_addon:kinetic_token",
+      "your_create_addon:villager_blueprint"
+    ],
+    "creative_tabs": [
+      "your_create_addon:main"
+    ],
+    "phase_7_hooks": [
+      "your_create_addon:golem_kinetic_source",
+      "your_create_addon:builder_villager_actor",
+      "your_create_addon:villager_gender_metadata"
+    ]
+  }
+}

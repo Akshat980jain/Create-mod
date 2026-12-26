@@ -1,0 +1,12 @@
+{
+  "itemGroup.your_create_addon.main": "Your Create Addon",
+  "block.your_create_addon.kinetic_hub": "Kinetic Hub",
+  "block.your_create_addon.andesite_gear_frame": "Andesite Gear Frame",
+  "block.your_create_addon.golem_dynamo_casing": "Golem Dynamo Casing",
+  "item.your_create_addon.kinetic_token": "Kinetic Token",
+  "item.your_create_addon.villager_blueprint": "Villager Blueprint",
+  "advancement.your_create_addon.root.title": "Create Addon Engineering",
+  "advancement.your_create_addon.root.description": "Connect golems, villagers, and kinetics to Create Fly.",
+  "advancement.your_create_addon.kinetic_hub.title": "Central Rotation",
+  "advancement.your_create_addon.kinetic_hub.description": "Craft a Kinetic Hub for your addon network."
+}

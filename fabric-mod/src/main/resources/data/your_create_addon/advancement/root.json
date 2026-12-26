@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "your_create_addon:andesite_gear_frame"
+    },
+    "title": {
+      "translate": "advancement.your_create_addon.root.title"
+    },
+    "description": {
+      "translate": "advancement.your_create_addon.root.description"
+    },
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_gear_frame": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "your_create_addon:andesite_gear_frame"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_gear_frame"
+    ]
+  ]
+}

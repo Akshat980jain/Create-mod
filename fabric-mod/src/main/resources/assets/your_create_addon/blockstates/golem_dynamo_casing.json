@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "your_create_addon:block/golem_dynamo_casing"
+    }
+  }
+}

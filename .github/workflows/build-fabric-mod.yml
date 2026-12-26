@@ -1,0 +1,108 @@
+name: Build Fabric Mod JAR
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fabric-mod-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compile & Package (.jar)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fabric-mod
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
+
+      - name: Verify Create Fly dependency coordinate
+        env:
+          OVERRIDE_FILE_ID: ${{ vars.CREATE_FLY_FILE_ID }}
+          OVERRIDE_VERSION: ${{ vars.CREATE_FLY_VERSION }}
+        run: |
+          if [ -z "${OVERRIDE_FILE_ID}" ] && grep -q 'REPLACE_WITH_MC_26_2_FILE_ID' gradle.properties; then
+            echo "::error::create_fly_file_id is still set to REPLACE_WITH_MC_26_2_FILE_ID."
+            echo "Set the exact Minecraft 26.2 Create Fly file ID in fabric-mod/gradle.properties OR add a GitHub Actions variable named CREATE_FLY_FILE_ID (Settings -> Secrets and variables -> Actions -> Variables)."
+            exit 1
+          fi
+
+      - name: Build mod JAR
+        env:
+          OVERRIDE_FILE_ID: ${{ vars.CREATE_FLY_FILE_ID }}
+          OVERRIDE_VERSION: ${{ vars.CREATE_FLY_VERSION }}
+        run: |
+          GRADLE_ARGS=(build --no-daemon --stacktrace)
+          if [ -n "${OVERRIDE_FILE_ID}" ]; then
+            GRADLE_ARGS+=("-Pcreate_fly_file_id=${OVERRIDE_FILE_ID}")
+          fi
+          if [ -n "${OVERRIDE_VERSION}" ]; then
+            GRADLE_ARGS+=("-Pcreate_fly_version=${OVERRIDE_VERSION}")
+          fi
+
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew "${GRADLE_ARGS[@]}"
+          else
+            gradle "${GRADLE_ARGS[@]}"
+          fi
+
+      - name: List compiled JAR artifacts
+        run: |
+          echo "### Built JAR Artifacts" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          ls -lh build/libs/*.jar | awk '{print "- `" $9 "` (" $5 ")"}' >> "$GITHUB_STEP_SUMMARY"
+          ls -lh build/libs/*.jar
+
+      - name: Upload JAR artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: your_create_addon-fabric-26.2-${{ github.sha }}
+          path: |
+            fabric-mod/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download built JAR artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: your_create_addon-fabric-26.2-${{ github.sha }}
+          path: release-artifacts
+
+      - name: Create GitHub Release with JARs
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-artifacts/*.jar

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "your_create_addon",
+  "version": "${version}",
+  "name": "Your Create Addon",
+  "description": "Fabric 26.2 addon integrating with Create Fly kinetic networks and contraptions.",
+  "authors": [
+    "you"
+  ],
+  "contact": {
+    "homepage": "",
+    "sources": ""
+  },
+  "license": "MIT",
+  "icon": "assets/your_create_addon/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.yourname.your_create_addon.YourCreateAddon"
+    ],
+    "client": [
+      "com.yourname.your_create_addon.YourCreateAddonClient"
+    ]
+  },
+  "mixins": [
+    "your_create_addon.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "create-fly": "${create_fly_version}"
+  },
+  "recommends": {},
+  "conflicts": {},
+  "breaks": {}
+}

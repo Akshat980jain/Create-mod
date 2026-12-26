@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "APA",
+    " A "
+  ],
+  "key": {
+    "A": "minecraft:andesite",
+    "P": "minecraft:oak_planks"
+  },
+  "result": {
+    "id": "your_create_addon:andesite_gear_frame",
+    "count": 2
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Create Fabric 26.2 Workbench",
+  "description": "Interactive Create Mod to Fabric 26.2 project scaffolder, environment variable configurator, and full content reference browser built from the Create 6.0.10 reference and Create Fly port plan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "your_create_addon:item/kinetic_token"
+  }
+}

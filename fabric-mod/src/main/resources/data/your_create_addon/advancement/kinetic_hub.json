@@ -1,0 +1,35 @@
+{
+  "parent": "your_create_addon:root",
+  "display": {
+    "icon": {
+      "id": "your_create_addon:kinetic_hub"
+    },
+    "title": {
+      "translate": "advancement.your_create_addon.kinetic_hub.title"
+    },
+    "description": {
+      "translate": "advancement.your_create_addon.kinetic_hub.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_kinetic_hub": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "your_create_addon:kinetic_hub"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_kinetic_hub"
+    ]
+  ]
+}
