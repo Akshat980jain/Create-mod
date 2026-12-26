@@ -25,18 +25,18 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Set up Java 21 (Temurin)
-        uses: actions/setup-java@v4
+      - name: Set up Java 25 (Temurin)
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: '8.12'
+          gradle-version: '9.5.1'
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
 
       - name: Verify Create Fly dependency coordinate
@@ -44,11 +44,12 @@ jobs:
           OVERRIDE_FILE_ID: ${{ vars.CREATE_FLY_FILE_ID }}
           OVERRIDE_VERSION: ${{ vars.CREATE_FLY_VERSION }}
         run: |
-          if [ -z "${OVERRIDE_FILE_ID}" ] && grep -q 'REPLACE_WITH_MC_26_2_FILE_ID' gradle.properties; then
-            echo "::error::create_fly_file_id is still set to REPLACE_WITH_MC_26_2_FILE_ID."
-            echo "Set the exact Minecraft 26.2 Create Fly file ID in fabric-mod/gradle.properties OR add a GitHub Actions variable named CREATE_FLY_FILE_ID (Settings -> Secrets and variables -> Actions -> Variables)."
+          if [ -z "${OVERRIDE_FILE_ID}" ] && grep -q 'create_fly_file_id=REPLACE_WITH_' gradle.properties; then
+            echo "::error::create_fly_file_id is still set to a placeholder."
+            echo "Set the exact Minecraft 26.2 Create Fly file ID (e.g., 10085321) in fabric-mod/gradle.properties OR add a GitHub Actions variable named CREATE_FLY_FILE_ID (Settings -> Secrets and variables -> Actions -> Variables)."
             exit 1
           fi
+          echo "Using Create Fly dependency coordinate (override=${OVERRIDE_FILE_ID:-none})."
 
       - name: Build mod JAR
         env:

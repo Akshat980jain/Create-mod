@@ -93,13 +93,13 @@ export function getDefaultConfig(): FabricProjectConfig {
     fabricApiVersion: readEnv('VITE_FABRIC_API_VERSION', ''),
     createFlyVersion: readEnv('VITE_CREATE_FLY_VERSION', '>=6.0.9'),
     createFlyProjectId: readEnv('VITE_CREATE_FLY_PROJECT_ID', '1346281'),
-    createFlyFileId: readEnv('VITE_CREATE_FLY_FILE_ID', 'REPLACE_WITH_MC_26_2_FILE_ID'),
+    createFlyFileId: readEnv('VITE_CREATE_FLY_FILE_ID', '10085321'),
     modrinthSlug: readEnv('VITE_MODRINTH_SLUG', 'create-fly'),
     dependencySource,
     mavenGroup: readEnv('VITE_MAVEN_GROUP', 'com.yourname'),
     archivesBaseName: readEnv('VITE_ARCHIVES_BASE_NAME', modId),
     useMixins: readEnv('VITE_USE_MIXINS', 'true') !== 'false',
-    javaVersion: '21',
+    javaVersion: '25',
   };
 }
 
@@ -269,15 +269,15 @@ export function generateBuildGradle(config: FabricProjectConfig): string {
     config.targetScope === 'full_port'
       ? `    // Full custom port mode: implement Create's kinetic network, contraptions,\n    // and Flywheel/Vanillin renderer natively against Fabric.`
       : config.dependencySource === 'curseforge'
-      ? `    // Create Fly (CurseForge Maven coordinate — pin exact file ID for MC ${config.minecraftVersion})\n    modImplementation "curse.maven:create-fly-\${project.create_fly_project_id}:\${project.create_fly_file_id}"`
-      : `    // Create Fly (Modrinth Maven coordinate — pin exact version for MC ${config.minecraftVersion})\n    modImplementation "maven.modrinth:${config.modrinthSlug}:\${project.create_fly_version}"`;
+      ? `    // Create Fly (CurseForge Maven coordinate — pin exact file ID for MC ${config.minecraftVersion})\n    implementation "curse.maven:create-fly-\${project.create_fly_project_id}:\${project.create_fly_file_id}"`
+      : `    // Create Fly (Modrinth Maven coordinate — pin exact version for MC ${config.minecraftVersion})\n    implementation "maven.modrinth:${config.modrinthSlug}:\${project.create_fly_version}"`;
 
   const fabricApiBlock = config.includeFabricApi
-    ? `    modImplementation "net.fabricmc.fabric-api:fabric-api:\${project.fabric_version}"`
-    : `    // Optional: Only add Fabric API if your own code requires it (Create Fly does not).\n    if (project.findProperty('fabric_version')) {\n        modImplementation "net.fabricmc.fabric-api:fabric-api:\${project.fabric_version}"\n    }`;
+    ? `    implementation "net.fabricmc.fabric-api:fabric-api:\${project.fabric_version}"`
+    : `    // Optional: Only add Fabric API if your own code requires it (Create Fly does not).\n    if (project.findProperty('fabric_version')) {\n        implementation "net.fabricmc.fabric-api:fabric-api:\${project.fabric_version}"\n    }`;
 
   return `plugins {
-    id 'fabric-loom' version '1.11-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT'
     id 'maven-publish'
 }
 
@@ -319,9 +319,8 @@ loom {
 
 dependencies {
     minecraft "com.mojang:minecraft:\${project.minecraft_version}"
-    // Unobfuscated snapshot-era versions like ${config.minecraftVersion} require official Mojang mappings (not Yarn).
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:\${project.loader_version}"
+    // Minecraft 26.1+ ships unobfuscated — no mappings block is required.
+    implementation "net.fabricmc:fabric-loader:\${project.loader_version}"
 
 ${fabricApiBlock}
 
@@ -358,6 +357,9 @@ java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.VERSION_${config.javaVersion}
     targetCompatibility = JavaVersion.VERSION_${config.javaVersion}
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(${config.javaVersion})
+    }
 }
 
 jar {
@@ -1264,11 +1266,12 @@ export function generateWorkflowYaml(config: FabricProjectConfig): string {
           OVERRIDE_FILE_ID: \${{ vars.CREATE_FLY_FILE_ID }}
           OVERRIDE_VERSION: \${{ vars.CREATE_FLY_VERSION }}
         run: |
-          if [ -z "\${OVERRIDE_FILE_ID}" ] && grep -q 'REPLACE_WITH_MC_26_2_FILE_ID' gradle.properties; then
-            echo "::error::create_fly_file_id is still set to REPLACE_WITH_MC_26_2_FILE_ID."
-            echo "Set the exact Minecraft ${config.minecraftVersion} Create Fly file ID in fabric-mod/gradle.properties OR add a GitHub Actions variable named CREATE_FLY_FILE_ID (Settings -> Secrets and variables -> Actions -> Variables)."
+          if [ -z "\${OVERRIDE_FILE_ID}" ] && grep -q 'create_fly_file_id=REPLACE_WITH_' gradle.properties; then
+            echo "::error::create_fly_file_id is still set to a placeholder."
+            echo "Set the exact Minecraft ${config.minecraftVersion} Create Fly file ID (e.g., 10085321) in fabric-mod/gradle.properties OR add a GitHub Actions variable named CREATE_FLY_FILE_ID (Settings -> Secrets and variables -> Actions -> Variables)."
             exit 1
           fi
+          echo "Using Create Fly dependency coordinate (override=\${OVERRIDE_FILE_ID:-none})."
 `
     : '';
 
@@ -1331,18 +1334,18 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Java ${config.javaVersion} (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '${config.javaVersion}'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: '8.12'
+          gradle-version: '9.5.1'
           cache-read-only: \${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
 ${checkStep}
       - name: Build mod JAR

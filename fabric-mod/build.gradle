@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.11-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT'
     id 'maven-publish'
 }
 
@@ -41,18 +41,17 @@ loom {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    // Snapshot-era versions like 26.2 are unobfuscated and require official Mojang mappings (not Yarn).
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    // Minecraft 26.1+ ships unobfuscated — no mappings block is required.
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    // Optional: Only uncomment if your own code uses Fabric API. Create Fly does not require it.
+    // Optional: Only set fabric_version in gradle.properties if your own code uses Fabric API.
     if (project.findProperty('fabric_version')) {
-        modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     }
 
     // Create Fly (native Fabric reimplementation of Create with bundled Vanillin/Flywheel & Ponder)
-    // Pin the exact file ID matching Minecraft 26.2.
-    modImplementation "curse.maven:create-fly-${project.create_fly_project_id}:${project.create_fly_file_id}"
+    // File ID 10085321 = create-fly-26.2-6.0.9-3.jar
+    implementation "curse.maven:create-fly-${project.create_fly_project_id}:${project.create_fly_file_id}"
 }
 
 processResources {
@@ -72,13 +71,16 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 21
+    it.options.release = 25
 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
 }
 
 jar {

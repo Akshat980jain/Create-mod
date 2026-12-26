@@ -16,10 +16,8 @@ Complete Fabric 26.2 mod scaffold (`fabric-mod/`), GitHub Actions `.jar` build p
 ## Getting Your Compiled `.jar` via GitHub Actions
 
 1. Push **all** files in this repository to GitHub (not just `README.md`).
-2. Set the exact Minecraft 26.2 **Create Fly** CurseForge file ID in one of two places:
-   - Edit `fabric-mod/gradle.properties` and replace `create_fly_file_id=REPLACE_WITH_MC_26_2_FILE_ID`, **or**
-   - Add a repository variable named `CREATE_FLY_FILE_ID` under **Settings → Secrets and variables → Actions → Variables** (optional override: `CREATE_FLY_VERSION`).
-3. Push to `main`/`master` (or trigger **Actions → Build Fabric Mod JAR → Run workflow**).
+2. **Create Fly** for Minecraft 26.2 is already pinned to CurseForge file ID `10085321` (`create-fly-26.2-6.0.9-3.jar`) in `fabric-mod/gradle.properties`. To target a newer build, update `create_fly_file_id` there **or** set a repository variable named `CREATE_FLY_FILE_ID` under **Settings → Secrets and variables → Actions → Variables** (optional override: `CREATE_FLY_VERSION`).
+3. Push to `main`/`master` (or trigger **Actions → Build Fabric Mod JAR → Run workflow**). The pipeline runs with **Java 25** and **Gradle 9.5.1** for unobfuscated Minecraft 26.2.
 4. Open the completed workflow run and download the `.jar` artifact from the **Artifacts** section.
 5. Push a version tag (for example `git tag v0.1.0 && git push --tags`) to automatically publish a GitHub Release with the `.jar` attached.
 

@@ -103,8 +103,9 @@ test('generateGradleProperties and generateBuildGradle reflect custom coordinate
   assert.match(props, /archives_base_name=builder_villagers/);
 
   const gradle = generateBuildGradle(config);
-  assert.match(gradle, /loom\.officialMojangMappings\(\)/);
-  assert.match(gradle, /curse\.maven:create-fly-/);
+  assert.match(gradle, /id 'net\.fabricmc\.fabric-loom' version '1\.17-SNAPSHOT'/);
+  assert.equal(gradle.includes('officialMojangMappings'), false);
+  assert.match(gradle, /implementation "curse\.maven:create-fly-/);
   assert.equal(gradle.includes('\\${'), false);
 
   const modrinthGradle = generateBuildGradle({
@@ -176,12 +177,16 @@ test('generateWorkflowYaml emits valid GitHub Actions pipeline with JAR artifact
   });
   assert.match(addonYaml, /name: Build Fabric Mod JAR/);
   assert.match(addonYaml, /working-directory: fabric-mod/);
+  assert.match(addonYaml, /actions\/checkout@v5/);
+  assert.match(addonYaml, /actions\/setup-java@v5/);
+  assert.match(addonYaml, /gradle\/actions\/setup-gradle@v5/);
+  assert.match(addonYaml, /gradle-version: '9\.5\.1'/);
   assert.match(addonYaml, /java-version: '21'/);
   assert.match(addonYaml, /actions\/upload-artifact@v4/);
   assert.match(addonYaml, /name: golem_kinetics-fabric-26\.2-\$\{\{ github\.sha \}\}/);
   assert.match(addonYaml, /fabric-mod\/build\/libs\/\*\.jar/);
   assert.match(addonYaml, /softprops\/action-gh-release@v2/);
-  assert.match(addonYaml, /REPLACE_WITH_MC_26_2_FILE_ID/);
+  assert.match(addonYaml, /create_fly_file_id=REPLACE_WITH_/);
   assert.match(addonYaml, /OVERRIDE_FILE_ID: \$\{\{ vars\.CREATE_FLY_FILE_ID \}\}/);
   assert.match(addonYaml, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)/);
 
@@ -191,7 +196,7 @@ test('generateWorkflowYaml emits valid GitHub Actions pipeline with JAR artifact
     javaVersion: '25',
   });
   assert.match(fullPortYaml, /java-version: '25'/);
-  assert.equal(fullPortYaml.includes('REPLACE_WITH_MC_26_2_FILE_ID'), false);
+  assert.equal(fullPortYaml.includes('create_fly_file_id=REPLACE_WITH_'), false);
 
   const files = generateProjectFiles(getDefaultConfig());
   assert.ok(files.some((f) => f.path === '.github/workflows/build-fabric-mod.yml' && f.category === 'ci'));
