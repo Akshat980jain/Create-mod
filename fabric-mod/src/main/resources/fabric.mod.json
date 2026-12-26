@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "your_create_addon",
   "version": "${version}",
-  "name": "Your Create Addon",
+  "name": "Create Addon",
   "description": "Fabric 26.2 addon integrating with Create Fly kinetic networks and contraptions.",
   "authors": [
     "you"

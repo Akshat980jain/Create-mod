@@ -19,6 +19,8 @@ jobs:
   build:
     name: Compile & Package (.jar)
     runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.meta.outputs.artifact_name }}
     defaults:
       run:
         working-directory: fabric-mod
@@ -71,6 +73,14 @@ jobs:
             gradle "${GRADLE_ARGS[@]}"
           fi
 
+      - name: Resolve artifact name
+        id: meta
+        run: |
+          BASE_NAME=$(grep '^archives_base_name=' gradle.properties | cut -d= -f2- | tr -d '\r')
+          MOD_VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2- | tr -d '\r')
+          MC_VERSION=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2- | tr -d '\r')
+          echo "artifact_name=${BASE_NAME}-${MOD_VERSION}-fabric-${MC_VERSION}" >> "$GITHUB_OUTPUT"
+
       - name: List compiled JAR artifacts
         run: |
           echo "### Built JAR Artifacts" >> "$GITHUB_STEP_SUMMARY"
@@ -79,9 +89,9 @@ jobs:
           ls -lh build/libs/*.jar
 
       - name: Upload JAR artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          name: your_create_addon-fabric-26.2-${{ github.sha }}
+          name: ${{ steps.meta.outputs.artifact_name }}
           path: |
             fabric-mod/build/libs/*.jar
           if-no-files-found: error
@@ -97,9 +107,9 @@ jobs:
 
     steps:
       - name: Download built JAR artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
-          name: your_create_addon-fabric-26.2-${{ github.sha }}
+          name: ${{ needs.build.outputs.artifact_name }}
           path: release-artifacts
 
       - name: Create GitHub Release with JARs

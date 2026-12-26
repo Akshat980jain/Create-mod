@@ -8,4 +8,4 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = 'your_create_addon'
+rootProject.name = 'create-addon'

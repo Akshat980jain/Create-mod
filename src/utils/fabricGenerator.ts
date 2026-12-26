@@ -76,7 +76,7 @@ export function getDefaultConfig(): FabricProjectConfig {
   return {
     targetScope,
     modId,
-    modName: readEnv('VITE_MOD_NAME', 'Your Create Addon'),
+    modName: readEnv('VITE_MOD_NAME', 'Create Addon'),
     modVersion: readEnv('VITE_MOD_VERSION', '0.1.0'),
     modDescription: readEnv(
       'VITE_MOD_DESCRIPTION',
@@ -97,7 +97,7 @@ export function getDefaultConfig(): FabricProjectConfig {
     modrinthSlug: readEnv('VITE_MODRINTH_SLUG', 'create-fly'),
     dependencySource,
     mavenGroup: readEnv('VITE_MAVEN_GROUP', 'com.yourname'),
-    archivesBaseName: readEnv('VITE_ARCHIVES_BASE_NAME', modId),
+    archivesBaseName: readEnv('VITE_ARCHIVES_BASE_NAME', 'create-addon'),
     useMixins: readEnv('VITE_USE_MIXINS', 'true') !== 'false',
     javaVersion: '25',
   };
@@ -1269,7 +1269,6 @@ SOFTWARE.
 }
 
 export function generateWorkflowYaml(config: FabricProjectConfig): string {
-  const artifactName = `${config.archivesBaseName}-fabric-${config.minecraftVersion}-\${{ github.sha }}`;
   const needsCurseForgeCheck =
     config.targetScope !== 'full_port' && config.dependencySource === 'curseforge';
 
@@ -1342,6 +1341,8 @@ jobs:
   build:
     name: Compile & Package (.jar)
     runs-on: ubuntu-latest
+    outputs:
+      artifact_name: \${{ steps.meta.outputs.artifact_name }}
     defaults:
       run:
         working-directory: fabric-mod
@@ -1365,6 +1366,14 @@ ${checkStep}
       - name: Build mod JAR
 ${buildEnvBlock}
 
+      - name: Resolve artifact name
+        id: meta
+        run: |
+          BASE_NAME=\$(grep '^archives_base_name=' gradle.properties | cut -d= -f2- | tr -d '\\r')
+          MOD_VERSION=\$(grep '^mod_version=' gradle.properties | cut -d= -f2- | tr -d '\\r')
+          MC_VERSION=\$(grep '^minecraft_version=' gradle.properties | cut -d= -f2- | tr -d '\\r')
+          echo "artifact_name=\${BASE_NAME}-\${MOD_VERSION}-fabric-\${MC_VERSION}" >> "\$GITHUB_OUTPUT"
+
       - name: List compiled JAR artifacts
         run: |
           echo "### Built JAR Artifacts" >> "$GITHUB_STEP_SUMMARY"
@@ -1373,9 +1382,9 @@ ${buildEnvBlock}
           ls -lh build/libs/*.jar
 
       - name: Upload JAR artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          name: ${artifactName}
+          name: \${{ steps.meta.outputs.artifact_name }}
           path: |
             fabric-mod/build/libs/*.jar
           if-no-files-found: error
@@ -1391,9 +1400,9 @@ ${buildEnvBlock}
 
     steps:
       - name: Download built JAR artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
-          name: ${artifactName}
+          name: \${{ needs.build.outputs.artifact_name }}
           path: release-artifacts
 
       - name: Create GitHub Release with JARs

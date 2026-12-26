@@ -198,8 +198,13 @@ test('generateWorkflowYaml emits valid GitHub Actions pipeline with JAR artifact
   assert.match(addonYaml, /gradle\/actions\/setup-gradle@v5/);
   assert.match(addonYaml, /gradle-version: '9\.5\.1'/);
   assert.match(addonYaml, /java-version: '21'/);
-  assert.match(addonYaml, /actions\/upload-artifact@v4/);
-  assert.match(addonYaml, /name: golem_kinetics-fabric-26\.2-\$\{\{ github\.sha \}\}/);
+  assert.match(addonYaml, /actions\/upload-artifact@v6/);
+  assert.match(addonYaml, /actions\/download-artifact@v7/);
+  assert.match(addonYaml, /artifact_name: \$\{\{ steps\.meta\.outputs\.artifact_name \}\}/);
+  assert.match(addonYaml, /name: \$\{\{ steps\.meta\.outputs\.artifact_name \}\}/);
+  assert.match(addonYaml, /name: \$\{\{ needs\.build\.outputs\.artifact_name \}\}/);
+  assert.match(addonYaml, /echo "artifact_name=\$\{BASE_NAME\}-\$\{MOD_VERSION\}-fabric-\$\{MC_VERSION\}"/);
+  assert.equal(addonYaml.includes('${{ github.sha }}'), false);
   assert.match(addonYaml, /fabric-mod\/build\/libs\/\*\.jar/);
   assert.match(addonYaml, /softprops\/action-gh-release@v2/);
   assert.match(addonYaml, /create_fly_file_id=REPLACE_WITH_/);
