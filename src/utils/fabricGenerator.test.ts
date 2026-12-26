@@ -73,6 +73,7 @@ test('generateFabricModJson includes Create Fly dependency in addon mode and omi
   assert.equal(addonJson.depends.minecraft, '${minecraft_version}');
   assert.equal(addonJson.depends['create-fly'], '${create_fly_version}');
   assert.deepEqual(addonJson.mixins, ['golem_kinetics.mixins.json']);
+  assert.equal(addonJson.accessWidener, 'golem_kinetics.accesswidener');
   assert.deepEqual(addonJson.entrypoints.main, ['com.yourname.golem_kinetics.GolemKinetics']);
 
   const fullPortJson = JSON.parse(
@@ -104,6 +105,7 @@ test('generateGradleProperties and generateBuildGradle reflect custom coordinate
 
   const gradle = generateBuildGradle(config);
   assert.match(gradle, /id 'net\.fabricmc\.fabric-loom' version '1\.17-SNAPSHOT'/);
+  assert.match(gradle, /accessWidenerPath = file\("src\/main\/resources\/builder_villagers\.accesswidener"\)/);
   assert.equal(gradle.includes('officialMojangMappings'), false);
   assert.match(gradle, /implementation "curse\.maven:create-fly-/);
   assert.equal(gradle.includes('\\${'), false);
@@ -137,8 +139,22 @@ test('generateProjectFiles respects environment=client and useMixins=false', () 
   });
   const paths = files.map((f) => f.path);
   assert.equal(paths.some((p) => p.endsWith('mixins.json')), false);
+  assert.equal(paths.some((p) => p.endsWith('.accesswidener')), false);
   assert.equal(paths.some((p) => p.startsWith('src/main/java/')), false);
   assert.equal(paths.some((p) => p.startsWith('src/client/java/')), true);
+
+  const clientModJson = JSON.parse(
+    generateFabricModJson({
+      ...getDefaultConfig(),
+      environment: 'client',
+    })
+  );
+  assert.equal(clientModJson.accessWidener, undefined);
+  const clientGradle = generateBuildGradle({
+    ...getDefaultConfig(),
+    environment: 'client',
+  });
+  assert.equal(clientGradle.includes('accessWidenerPath'), false);
 });
 
 test('generateScaffoldScript wraps every generated file into a bash script', () => {
@@ -229,9 +245,14 @@ test('generateProjectFiles includes all 14 Java classes, assets/data JSON, READM
   assert.ok(files.some((f) => f.path === 'README.md' && f.category === 'docs'));
   assert.ok(files.some((f) => f.path === 'LICENSE' && f.category === 'docs'));
 
+  const aw = files.find((f) => f.path === 'src/main/resources/your_create_addon.accesswidener');
+  assert.ok(aw);
+  assert.match(aw.content, /^accessWidener v2 official\n\naccessible class net\/minecraft\/world\/item\/CreativeModeTab\$Output\n$/);
+
   const script = generateScaffoldScript(getDefaultConfig());
   assert.match(script, /cat <<'EOF' > "README\.md"/);
   assert.equal(script.includes('fabric-mod/README.md'), false);
   assert.match(script, /cat <<'EOF' > "fabric-mod\/LICENSE"/);
+  assert.match(script, /your_create_addon\.accesswidener/);
 });
 

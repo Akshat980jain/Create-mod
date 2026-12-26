@@ -44,7 +44,7 @@ export interface ValidationErrors {
 export interface GeneratedFile {
   path: string;
   label: string;
-  language: 'json' | 'properties' | 'gradle' | 'java' | 'env' | 'markdown' | 'yaml';
+  language: 'json' | 'properties' | 'gradle' | 'java' | 'env' | 'markdown' | 'yaml' | 'accesswidener';
   content: string;
   category: 'config' | 'resources' | 'source' | 'ci' | 'docs';
 }
@@ -307,7 +307,11 @@ repositories {
 }
 
 loom {
-    splitEnvironmentSourceSets()
+    splitEnvironmentSourceSets()${
+      config.environment !== 'client'
+        ? `\n    accessWidenerPath = file("src/main/resources/${config.modId}.accesswidener")`
+        : ''
+    }
 
     mods {
         "${config.modId}" {
@@ -414,6 +418,7 @@ export function generateFabricModJson(config: FabricProjectConfig): string {
         : {}),
     },
     ...(config.useMixins ? { mixins: [`${config.modId}.mixins.json`] } : {}),
+    ...(config.environment !== 'client' ? { accessWidener: `${config.modId}.accesswidener` } : {}),
     depends,
     recommends: {},
     conflicts: {},
@@ -441,6 +446,15 @@ export function generateMixinsJson(config: FabricProjectConfig): string {
       2
     ) + '\n'
   );
+}
+
+export function generateAccessWidener(): string {
+  return [
+    'accessWidener v2 official',
+    '',
+    'accessible class net/minecraft/world/item/CreativeModeTab$Output',
+    '',
+  ].join('\n');
 }
 
 export function generateMainJava(config: FabricProjectConfig): string {
@@ -1450,6 +1464,16 @@ function buildResourceFiles(config: FabricProjectConfig): GeneratedFile[] {
       language: 'json',
       category: 'resources',
       content: generateMixinsJson(config),
+    });
+  }
+
+  if (config.environment !== 'client') {
+    out.push({
+      path: `src/main/resources/${modId}.accesswidener`,
+      label: `${modId}.accesswidener`,
+      language: 'accesswidener',
+      category: 'resources',
+      content: generateAccessWidener(),
     });
   }
 
